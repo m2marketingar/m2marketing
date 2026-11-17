@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="es" data-plantilla="producto">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Mesa de Agentes</title>
+<style>
+  :root {
+    --bg: #000000;
+    --bg-alt: #0a0a0c;
+    --card: #161618;
+    --card-hover: #1d1d20;
+    --pill: #242426;
+    --border: rgba(255, 255, 255, 0.09);
+    --border-strong: rgba(255, 255, 255, 0.18);
+    --text: #f5f5f7;
+    --muted: #86868b;
+    --soft: #a1a1a6;
+    --blue: #2997ff;
+    --green: #30d158;
+    --amber: #ffd60a;
+    --purple: #bf5af2;
+    --coral: #ff453a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+
+  header {
+    padding: 68px 24px 44px;
+    text-align: center;
+    background: radial-gradient(ellipse 75% 45% at 50% 0%, rgba(41, 151, 255, 0.14), transparent 70%);
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--soft);
+  }
+
+  h1 {
+    font-size: clamp(36px, 6vw, 66px);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.06;
+    margin-top: 22px;
+  }
+
+  .grad {
+    background: linear-gradient(90deg, #64b5f6 0%, #bf5af2 52%, #ffd60a 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-sub {
+    max-width: 600px;
+    margin: 18px auto 0;
+    font-size: clamp(17px, 2.2vw, 21px);
+    color: var(--muted);
+  }
+
+  /* SEGMENTED CONTROL */
+  .segment-wrap {
+    display: inline-flex;
+    margin-top: 32px;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid var(--border);
+    gap: 4px;
+  }
+
+  .seg-btn {
+    border: 0;
+    background: transparent;
+    color: var(--soft);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 11px 22px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: background .25s, color .25s;
+  }
+  .seg-btn:hover { color: var(--text); }
+  .seg-btn.activo { background: var(--text); color: #000; box-shadow: 0 4px 18px rgba(0,0,0,0.45); }
+
+  /* MAQUETA PANTALLA PARTIDA + ACCESOS RAPIDOS */
+  .mockup {
+    margin: 42px auto 0;
+    max-width: 960px;
+    border-radius: 24px;
+    background: linear-gradient(180deg, #1a1a1d 0%, #111113 100%);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.75);
+    overflow: hidden;
+    text-align: left;
+  }
+
+  .mockup-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.02);
+  }
+  .dots { display: flex; gap: 7px; flex-shrink: 0; }
+  .dots span { width: 10px; height: 10px; border-radius: 50%; }
+  .dots span:nth-child(1) { background: #ff5f57; }
+  .dots span:nth-child(2) { background: #febc2e; }
+  .dots span:nth-child(3) { background: #28c840; }
+  .mockup-title { font-size: 12px; color: var(--muted); font-weight: 500; }
+
+  .mockup-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 250px;
+  }
+  .mk-col { padding: 16px; border-right: 1px solid var(--border); display: flex; flex-direction: column; }
+  .mk-col:last-child { border-right: 0; }
+  .mk-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 10px; font-weight: 600; }
+
+  .mk-item { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 10px; font-size: 12.5px; color: var(--soft); margin-bottom: 4px; }
+  .mk-item.on { background: rgba(255, 255, 255, 0.08); color: var(--text); font-weight: 600; }
+  .dot-live { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+
+  .chat-b { padding: 9px 13px; border-radius: 13px; font-size: 13px; margin-bottom: 8px; max-width: 90%; }
+  .chat-u { background: #2997ff; color: #fff; margin-left: auto; }
+  .chat-a { background: #242428; color: var(--text); }
+
+  /* BARRA DE ACCESOS RAPIDOS EN MAQUETA */
+  .quick-bar {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .q-icons { display: flex; align-items: center; gap: 8px; }
+  .q-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--soft);
+  }
+  .q-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--green);
+    font-weight: 600;
+  }
+  .q-pill { width: 28px; height: 16px; border-radius: 999px; background: var(--green); position: relative; }
+  .q-pill::after { content: ""; position: absolute; right: 2px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
+
+  .split-card {
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    padding: 14px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  /* SECCIONES */
+  section { padding: 52px 0; }
+  .sec-head { text-align: center; max-width: 680px; margin: 0 auto 38px; }
+  .sec-kicker { font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--blue); }
+  .sec-title { font-size: clamp(28px, 4vw, 44px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; margin-top: 10px; }
+  .sec-sub { font-size: 17px; color: var(--muted); margin-top: 10px; }
+
+  /* BENTO GRID */
+  .bento { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    transition: background .25s, border-color .25s, transform .25s;
+  }
+  .card:hover { background: var(--card-hover); border-color: var(--border-strong); transform: translateY(-2px); }
+  .card.featured {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, rgba(48, 209, 88, 0.09), rgba(41, 151, 255, 0.06) 55%, #161618);
+    border-color: rgba(48, 209, 88, 0.3);
+  }
+
+  .icon-badge {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 18px;
+  }
+  .ic-green { background: rgba(48, 209, 88, 0.14); color: var(--green); }
+  .ic-blue { background: rgba(41, 151, 255, 0.14); color: var(--blue); }
+  .ic-purple { background: rgba(191, 90, 242, 0.14); color: var(--purple); }
+  .ic-amber { background: rgba(255, 214, 10, 0.14); color: var(--amber); }
+  .ic-coral { background: rgba(255, 69, 58, 0.14); color: var(--coral); }
+
+  .card h3 { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+  .card-short { margin-top: 9px; font-size: 15.5px; color: var(--soft); }
+
+  .btn-ampliar {
+    margin-top: 16px;
+    align-self: flex-start;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--blue);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background .2s, border-color .2s;
+  }
+  .btn-ampliar:hover { background: rgba(41, 151, 255, 0.12); border-color: rgba(41, 151, 255, 0.35); }
+
+  .detalle {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height .35s ease, margin-top .35s ease;
+    font-size: 14.5px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .abierto > .detalle {
+    max-height: none;
+    overflow: visible;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* DUENO EXTRA */
+  .solo-dueno { max-height: 0; overflow: hidden; opacity: 0; transition: opacity .35s ease, padding .35s ease; padding: 0; }
+  .solo-dueno.visible { max-height: none; overflow: visible; opacity: 1; padding: 40px 0 8px; }
+  .dueno-banner {
+    background: linear-gradient(135deg, rgba(255, 214, 10, 0.09), rgba(41, 151, 255, 0.07));
+    border: 1px solid rgba(255, 214, 10, 0.25);
+    border-radius: 24px;
+    padding: 24px 28px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  /* CONTROLES DE SEGURIDAD VISUALES (4 MINI CHIPS) */
+  .ctrl-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+  .ctrl-box { background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
+  .ctrl-box strong { display: block; font-size: 14px; margin-top: 8px; }
+  .ctrl-box span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+
+  /* COMPARATIVA */
+  .comp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .comp-card { border-radius: 24px; padding: 28px; background: var(--card); border: 1px solid var(--border); }
+  .comp-card.pro { background: linear-gradient(180deg, rgba(48, 209, 88, 0.07), #161618 65%); border-color: rgba(48, 209, 88, 0.28); }
+  .comp-list { list-style: none; margin-top: 16px; display: grid; gap: 11px; }
+  .comp-list li { display: flex; align-items: flex-start; gap: 10px; font-size: 15px; color: var(--soft); }
+
+  /* TODOS LOS BENEFICIOS */
+  .todos-box { background: var(--bg-alt); border: 1px solid var(--border); border-radius: 28px; padding: 30px; }
+  .todos-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .btn-pill { border: 1px solid var(--border-strong); background: var(--pill); color: var(--text); font: inherit; font-size: 14px; font-weight: 600; padding: 10px 20px; border-radius: 999px; cursor: pointer; }
+  .btn-pill:hover { background: #303034; }
+  .mini-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 22px; }
+  .mini-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px; }
+  .mini-card h4 { font-size: 15.5px; font-weight: 700; margin-top: 10px; }
+  .mini-card p.mini-short { font-size: 13.5px; color: var(--muted); margin-top: 5px; }
+
+  footer { text-align: center; padding: 60px 24px 76px; border-top: 1px solid var(--border); margin-top: 28px; }
+
+  .ficha-sec {
+    background: #141416;
+    padding: 16px 18px;
+    border: 0;
+    text-align: left;
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  .ficha-sec:hover { background: #1c1c20; }
+  .ficha-sec.activa { background: #202026; box-shadow: inset 0 2px 0 var(--blue); }
+
+  @media (max-width: 840px) {
+    .mockup-grid, .bento, .comp-grid, .mini-grid { grid-template-columns: 1fr !important; min-height: auto !important; }
+    .mk-col { border-right: 0; border-bottom: 1px solid var(--border); }
+    .mk-col:last-child { border-bottom: 0; }
+    .ctrl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .mk-head-band { display: none !important; }
+    .mk-head-bar { justify-content: center !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l1.9 5.8L20 10.7l-5.8 1.9L12 18.5l-1.9-5.9L4.3 10.7l5.8-1.9z"/></svg>
+    La Mesa de Agentes
+  </div>
+
+  <h1>Un equipo de IA.<br><span class="grad">Que se mejora solo.</span></h1>
+
+  <p class="hero-sub">
+    Pedís una vez. El equipo se reparte el trabajo y te avisa cuando está listo.
+  </p>
+
+  <div class="segment-wrap" role="tablist" aria-label="Elegí tu perfil">
+    <button type="button" class="seg-btn activo" data-perfil="emprendedor">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Soy emprendedor
+    </button>
+    <button type="button" class="seg-btn" data-perfil="dueno">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 9h1m4 0h1M9 13h1m4 0h1M9 17h6"/></svg>
+      Soy dueño de empresa
+    </button>
+  </div>
+
+  <!-- MAQUETA APPLE DE LA MESA (SIN DATOS PERSONALES, CON BANDITAS E ICONOS) -->
+  <div class="wrap">
+    <div class="mockup" style="max-width:780px;border-radius:22px;background:linear-gradient(180deg,#18181b 0%,#101012 100%);border:1px solid rgba(255,255,255,.12)">
+      <div class="mockup-bar" style="padding:10px 16px">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <div class="mockup-title">La Mesa de Agentes</div>
+        <div style="width:36px"></div>
+      </div>
+      <div class="mockup-grid">
+        <div class="mk-col" style="padding:14px;justify-content:space-between">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;color:var(--soft)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.08);margin-bottom:8px">
+              <span class="dot-live"></span>
+              <span style="height:8px;width:110px;border-radius:99px;background:rgba(255,255,255,.45)"></span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;padding:7px 10px;margin-bottom:6px">
+              <span class="dot-live" style="background:var(--blue)"></span>
+              <span style="height:7px;width:90px;border-radius:99px;background:rgba(255,255,255,.16)"></span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;padding:7px 10px;margin-bottom:6px">
+              <span class="dot-live" style="background:var(--purple)"></span>
+              <span style="height:7px;width:105px;border-radius:99px;background:rgba(255,255,255,.16)"></span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;padding:7px 10px">
+              <span class="dot-live" style="background:var(--muted)"></span>
+              <span style="height:7px;width:78px;border-radius:99px;background:rgba(255,255,255,.12)"></span>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;padding-top:10px;border-top:1px solid var(--border);color:var(--muted)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          </div>
+        </div>
+        <div class="mk-col" style="padding:14px 18px;justify-content:space-between">
+          <div>
+            <div class="mk-head-bar" style="display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:14px">
+              <span class="mk-head-band" style="height:8px;width:130px;border-radius:99px;background:rgba(255,255,255,.35)"></span>
+              <div style="display:flex;align-items:center;gap:14px;color:var(--soft)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="align-self:flex-end;background:#2997ff;padding:10px 14px;border-radius:14px;width:62%;display:flex;flex-direction:column;gap:6px">
+                <span style="height:7px;width:90%;border-radius:99px;background:rgba(255,255,255,.85)"></span>
+                <span style="height:7px;width:55%;border-radius:99px;background:rgba(255,255,255,.65)"></span>
+              </div>
+              <div style="align-self:flex-start;background:#232327;padding:10px 14px;border-radius:14px;width:74%;display:flex;flex-direction:column;gap:6px">
+                <span style="height:7px;width:95%;border-radius:99px;background:rgba(255,255,255,.45)"></span>
+                <span style="height:7px;width:82%;border-radius:99px;background:rgba(255,255,255,.3)"></span>
+                <span style="height:7px;width:45%;border-radius:99px;background:rgba(48,209,88,.7)"></span>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:14px;border:1px solid var(--border);border-radius:14px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.03)">
+            <div style="display:flex;align-items:center;gap:10px;color:var(--soft)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span style="width:7px;height:7px;border-radius:50%;background:var(--blue)"></span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="18" y2="18"/></svg>
+              <div class="q-pill" style="width:26px;height:14px"></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;color:var(--soft)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+              <span style="width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.12);display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:#fff">↑</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- BLOQUE EXTRA PARA DUENOS DE EMPRESA -->
+  <div id="bloque-dueno" class="solo-dueno" aria-hidden="true">
+    <div class="dueno-banner">
+      <div>
+        <div class="sec-kicker" style="color:var(--amber)">Sumado para dueños de empresa (2 a 100 empleados)</div>
+        <h2 style="font-size:27px;font-weight:700;letter-spacing:-0.02em;margin-top:6px">Conservás todos los beneficios del emprendedor, más el control de tu equipo.</h2>
+      </div>
+      <div style="font-size:14px;color:var(--soft)">Ejemplo: una bulonera con 3 empleados</div>
+    </div>
+
+    <div class="bento">
+      <article class="card">
+        <div class="icon-badge ic-amber"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+        <h3>Auditoría en 3 segundos</h3>
+        <p class="card-short">Ves qué abrió, cambió y probó cada empleado con la IA.</p>
+        <button type="button" class="btn-ampliar" onclick="toggleAmpliar(this)">Ampliar +</button>
+        <div class="detalle">Si un empleado arma mal un presupuesto de 500 bulones, en tres segundos ves si siguió la guía oficial de precios o si adivinó por su cuenta.</div>
+      </article>
+
+      <article class="card">
+        <div class="icon-badge ic-green"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+        <h3>Presupuesto por área</h3>
+        <p class="card-short">Asignás porcentajes para que nadie queme saldo de más.</p>
+        <button type="button" class="btn-ampliar" onclick="toggleAmpliar(this)">Ampliar +</button>
+        <div class="detalle">Definís por ejemplo 70% de potencia para ventas y 30% para mostrador, evitando pagar modelos caros en tareas simples.</div>
+      </article>
+
+      <article class="card">
+        <div class="icon-badge ic-blue"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+        <h3>Mismo estándar desde el día 1</h3>
+        <p class="card-short">Un empleado nuevo trabaja con tus reglas sin capacitación larga.</p>
+        <button type="button" class="btn-ampliar" onclick="toggleAmpliar(this)">Ampliar +</button>
+        <div class="detalle">Entre 500+ procedimientos posibles, dice su puesto y La Mesa le carga solo las 3 o 4 guías exactas de su trabajo.</div>
+      </article>
+
+      <article class="card">
+        <div class="icon-badge ic-coral"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <h3>Delegación con frenos reales</h3>
+        <p class="card-short">Nadie borra listas, mueve plata ni envía afuera sin tu permiso.</p>
+        <button type="button" class="btn-ampliar" onclick="toggleAmpliar(this)">Ampliar +</button>
+        <div class="detalle">Borrado Cero guarda copia previa antes de cada cambio; las claves quedan aisladas y ninguna acción delicada sale sin aprobación.</div>
+      </article>
+    </div>
+  </div>
+
+  <!-- FOCO PRINCIPAL: PILARES -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-kicker">Lo más importante</div>
+      <h2 class="sec-title">Un sistema vivo que es 100% tuyo</h2>
+      <p class="sec-sub">Menos texto a la vista. Tocá Ampliar solo donde quieras profundizar.</p>
+    </div>
+
+    <div class="bento">
+      <!-- TARJETA DESTACADA: AUTOMEJORA VIVA -->
+      <article class="card featured">
+        <div class="icon-badge ic-green">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/></svg>
+        </div>
+        <h3>Se automejora y arregla sola, como un organismo vivo</h3>
+        <p class="card-short">Cada falla o corrección mejora tus habilidades (reglas paso a paso), tus programas y tu empresa.</p>
+        <button type="button" class="btn-ampliar" onclick="toggleAmpliar(this)">Ampliar +</button>
+        <div class="detalle">
+          Las habilidades son las instrucciones paso a paso de cómo se hace cada tarea en tu empresa. Mientras trabajás, cada error o queja se anota en el acto con un contador de repeticiones. Luego, con su pasada de mejoras y el chequeo automático diario, busca la causa de raíz, actualiza tus habilidades, corrige programas y verifica cada caso con pruebas. Así evoluciona a gran velocidad sobre tus proyectos, tu empresa y sobre sí misma.
+        </div>
+      </article>
+
+      <!-- PILAR 1: DUENO DE TODO -->
+      <article class="card">
+        <div class="icon-badge ic-green"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg></div>
+        <h3>Sos dueño de principio a fin</h3>
+        <p class="card-short">Cada chat, proyecto y regla vive en tu disco y en tu Drive, nunca en otro servidor.</p>
+        <button type="button" class="btn-ampliar" onclick="toggleAmpliar(this)">Ampliar +</button>
+        <div class="detalle">
+          En un chat común perdés tu historia si cerrás la cuenta. Acá todo queda guardado en archivos de texto simples en tu computadora. Es tuyo para siempre.
+        </div>
+      </article>
+
+      <!-- PILAR 2: LIBERTAD ETERNA -->
+      <article class="card">
+        <div class="icon-badge ic-blue"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></div>
+        <h3>Libertad eterna de proveedor</h3>
+        <p class="card-short">Cuando modelos tipo Opus High sean estándar, elegís la IA en la que más confíes.</p>
+        <button type="button" class="btn-ampliar" onclick="toggleAmpliar(this)">Ampliar +</button>
+        <div class="detalle">
+          En pocos meses la inteligencia de punta será un servicio masivo y barato. Con La Mesa cambiás entre empresas de IA toda tu vida sin mudanzas ni empezar de cero.
+        </div>
+      </article>
+
+      <!-- PILAR 3: DOS CEREBROS EN UN MISMO HILO (ESTUDIO 100830) -->
+      <article class="card">
+        <div class="icon-badge ic-purple"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+        <h3>Dos cerebros y varias cuentas en un hilo</h3>
+        <p class="card-short">Intercalás entre Antigravity y varias cuentas de Claude sobre tu misma PC, rindiendo mucho más que pagar API.</p>
+        <button type="button" class="btn-ampliar" onclick="toggleAmpliar(this)">Ampliar +</button>
+        <div class="detalle">
+          Con el switch fácil saltás en el mismo chat entre Antigravity (Gemini Hydrogen) y una o varias cuentas de Claude sobre el mismo ecosistema ya precargado en tu PC. Podés sumar dos cuentas (ej. 200 y 200 dólares) que rinden mil veces más que la API por uso, e intercalarlas sin parar cuando una se agote, mientras el cerebro fuerte audita solo lo nuevo.
+        </div>
+      </article>
+
+      <!-- PILAR 4: COSTO INFIMO Y ORGANIZACION -->
+      <article class="card">
+        <div class="icon-badge ic-amber"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+        <h3>Costo ínfimo y organización completa</h3>
+        <p class="card-short">Pagás centavos en saldo de IA y evitás decenas de programas pagos aparte.</p>
+        <button type="button" class="btn-ampliar" onclick="toggleAmpliar(this)">Ampliar +</button>
+        <div class="detalle">
+          En lugar de pagar diez suscripciones distintas para inventarios, planillas o controles, cada tarea repetitiva pasa a un programa propio tuyo a medida. Además, La Mesa carga solo los datos justos para cada paso, gastando lo mínimo posible.
+        </div>
+      </article>
+
+      <!-- PILAR 5: ACCESOS RAPIDOS + SUPERVISOR -->
+      <article class="card featured" style="background:linear-gradient(135deg, rgba(41,151,255,0.08), rgba(191,90,242,0.06) 55%, #161618);border-color:rgba(41,151,255,0.26)">
+        <div style="display:flex;align-items:center;gap:14px">
+          <div class="icon-badge ic-blue" style="margin:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+          <div>
+            <h3>Frenos a un clic y Supervisor automático</h3>
+            <p class="card-short" style="margin-top:4px">Accesos rápidos abajo del chat para controlar cada movimiento antes de que pase.</p>
+          </div>
+        </div>
+
+        <div class="ctrl-grid">
+          <div class="ctrl-box">
+            <span style="color:var(--blue);font-size:18px">●</span>
+            <strong>Parafraseo</strong>
+            <span>Confirma qué entendió antes de tocar nada.</span>
+          </div>
+          <div class="ctrl-box">
+            <span style="color:var(--green);display:inline-flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+            <strong>Pedir permiso</strong>
+            <span>Frena antes de mandar a terceros o publicar.</span>
+          </div>
+          <div class="ctrl-box">
+            <span style="color:var(--amber);font-size:18px">≡</span>
+            <strong>Largo del texto</strong>
+            <span>Elegís respuestas cortas o explicación libre.</span>
+          </div>
+          <div class="ctrl-box">
+            <span style="color:var(--purple);font-size:18px">✓</span>
+            <strong>Supervisor</strong>
+            <span>Otro modelo audita cambios antes del listo.</span>
+          </div>
+        </div>
+
+        <button type="button" class="btn-ampliar" onclick="toggleAmpliar(this)">Ampliar +</button>
+        <div class="detalle">
+          1. Parafraseo: con el botón de globitos, la IA te dice en una frase qué va a hacer y espera tu ok antes de tocar archivos.<br>
+          2. Pedir permiso antes de enviar: el botón de seguridad bloquea correos, WhatsApps o publicaciones hasta que lo destrabes por única vez.<br>
+          3. Largo del texto: alternás entre respuestas cortas al grano y modo libre cuando querés que te explique.<br>
+          4. Supervisor: cuando se toca un programa o una regla, otra IA revisora independiente inspecciona respaldos, moldes y pruebas sin leer el chat previo; si algo no cierra, la Mesa muestra el cartel de alerta.
+        </div>
+      </article>
+      <!-- PILAR 6: EQUIPOS EN PARALELO SIN PISARSE -->
+      <article class="card featured" id="card-equipos" style="background:linear-gradient(135deg, rgba(191,90,242,0.09), rgba(48,209,88,0.06) 55%, #161618);border-color:rgba(191,90,242,0.28)">
+        <div style="display:flex;align-items:center;gap:14px">
+          <div class="icon-badge ic-purple" style="margin:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+          <div>
+            <h3>Decenas de hilos en equipo sin pisarse</h3>
+            <p class="card-short" style="margin-top:4px">Trabajan a la vez sobre el mismo proyecto, coordinados automáticamente por un pizarrón compartido.</p>
+          </div>
+        </div>
+
+        <div class="ctrl-grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+          <div class="ctrl-box">
+            <strong style="margin-top:0;color:var(--purple)">En Claude nativo</strong>
+            <span>Los ayudantes mueren al cerrar y gastan mucho chateando entre sí.</span>
+          </div>
+          <div class="ctrl-box">
+            <strong style="margin-top:0;color:var(--green)">En La Mesa: pizarrón real</strong>
+            <span>Cada hilo bloquea el archivo que tomó y los demás siguen con otra tarea libre.</span>
+          </div>
+          <div class="ctrl-box">
+            <strong style="margin-top:0;color:var(--blue)">Mezcla Claude y Gemini</strong>
+            <span>El jefe puede pensar en Claude mientras ayudantes livianos avanzan en Gemini.</span>
+          </div>
+        </div>
+
+        <button type="button" class="btn-ampliar" onclick="toggleAmpliar(this)">Ampliar +</button>
+        <div class="detalle">
+          En Claude directo, los equipos quedan encerrados en un solo proveedor, se pierden al cerrar la ventana y multiplican el consumo chateando entre sí. En La Mesa, decenas de hilos persisten en tu disco con nombres humanos (Roberto, Kevin, Zoe), se coordinan por un pizarrón que bloquea cada archivo tomado con horario y reparten el trabajo entre Claude, Gemini o modelos económicos con gasto mínimo.
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- COMPARATIVA DIRECTA -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-kicker">Cara a cara</div>
+      <h2 class="sec-title">Chat suelto vs. La Mesa</h2>
+    </div>
+
+    <div class="comp-grid">
+      <div class="comp-card">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="icon-badge ic-coral" style="margin:0;width:40px;height:40px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div>
+          <h3 style="font-size:19px;font-weight:700">Claude o Antigravity sueltos</h3>
+        </div>
+        <ul class="comp-list">
+          <li><span style="color:var(--coral)">✕</span> Tus chats quedan encerrados en esa empresa.</li>
+          <li><span style="color:var(--coral)">✕</span> Si te quedás sin créditos o cambiás, frenás.</li>
+          <li><span style="color:var(--coral)">✕</span> Sin parafraseo, sin supervisor ni frenos de envío.</li>
+          <li><span style="color:var(--coral)">✕</span> No se automejora ni aprende de errores pasados.</li>
+          <li><span style="color:var(--coral)">✕</span> Un solo cuadro de texto; copiás todo a mano.</li>
+        </ul>
+      </div>
+
+      <div class="comp-card pro">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="icon-badge ic-green" style="margin:0;width:40px;height:40px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <h3 style="font-size:19px;font-weight:700">La Mesa de Agentes</h3>
+        </div>
+        <ul class="comp-list">
+          <li><span style="color:var(--green)">✓</span> Todo vive en tu disco y tu Drive, 100% tuyo.</li>
+          <li><span style="color:var(--green)">✓</span> Dos cerebros en el mismo hilo con switch fácil.</li>
+          <li><span style="color:var(--green)">✓</span> Parafraseo, permiso previo, largo y supervisor.</li>
+          <li><span style="color:var(--green)">✓</span> Se automejora y audita cada mañana sola.</li>
+          <li><span style="color:var(--green)">✓</span> Pantalla partida con programas y botón Presentación.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TODOS LOS BENEFICIOS COMPLETOS -->
+  <section>
+    <div class="todos-box" id="caja-todos">
+      <div class="todos-head">
+        <div>
+          <div class="sec-kicker">Solo si querés leer todo</div>
+          <h2 style="font-size:clamp(24px,3.2vw,34px);font-weight:700;letter-spacing:-0.025em;margin-top:6px">Todos los beneficios completos</h2>
+          <p style="color:var(--muted);font-size:15.5px;margin-top:6px">Tocá el botón para abrir el detalle completo.</p>
+        </div>
+        <button type="button" class="btn-pill" id="btn-ver-todos" onclick="toggleCajaTodos()">Ver todos (10)</button>
+      </div>
+
+      <div class="detalle" id="contenido-todos" style="border-top:0;padding-top:0">
+        <div class="mini-grid">
+          <div class="mini-card">
+            <div class="icon-badge ic-green" style="width:36px;height:36px;margin:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+            <h4>Cero olvidos al retomar</h4>
+            <p class="mini-short">Cada proyecto guarda su meta, pendientes con prueba y dónde quedó.</p>
+            <button type="button" class="btn-ampliar" onclick="toggleAmpliar(this)">Ampliar +</button>
+            <div class="detalle">Sin memorias ocultas. Todo queda a la vista y cada error anotado en “No repetir” evita tropezar dos veces.</div>
+          </div>
+
+          <div class="mini-card">
+            <div class="icon-badge ic-blue" style="width:36px;height:36px;margin:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/></svg></div>
+            <h4>Pantalla partida y Presentación</h4>
+            <p class="mini-short">Chat estilo WhatsApp Web a la izquierda; programas y Presentación a la derecha.</p>
+            <button type="button" class="btn-ampliar" onclick="toggleAmpliar(this)">Ampliar +</button>
+            <div class="detalle">Todos los proyectos traen el botón Presentación para ver páginas, informes y comparativas armadas al instante, al lado de tus herramientas propias.</div>
+          </div>
+
+          <div class="mini-card">
+            <div class="icon-badge ic-amber" style="width:36px;height:36px;margin:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+            <h4>Ahorro real de tokens</h4>
+            <p class="mini-short">Carga solo el manual necesario y usa motores livianos cuando alcanza.</p>
+            <button type="button" class="btn-ampliar" onclick="toggleAmpliar(this)">Ampliar +</button>
+            <div class="detalle">En lugar de cargar 500 guías juntas, abre solo la del paso actual (“poco y tarde”) y regula la potencia por tarea.</div>
+          </div>
+
+          <div class="mini-card">
+            <div class="icon-badge ic-purple" style="width:36px;height:36px;margin:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+            <h4>Lo repetido lo hace un programa</h4>
+            <p class="mini-short">Actualiza 500 fichas en 2 segundos sin gastar saldo de IA.</p>
+            <button type="button" class="btn-ampliar" onclick="toggleAmpliar(this)">Ampliar +</button>
+            <div class="detalle">Convierte tareas repetitivas en programas propios con registro y respaldo automático.</div>
+          </div>
+
+          <div class="mini-card">
+            <div class="icon-badge ic-coral" style="width:36px;height:36px;margin:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+            <h4>Borrado Cero y Bóveda</h4>
+            <p class="mini-short">Respaldo con fecha antes de tocar y protección total de claves y plata.</p>
+            <button type="button" class="btn-ampliar" onclick="toggleAmpliar(this)">Ampliar +</button>
+            <div class="detalle">Prohibido borrar en serio o mover dinero. Las claves viven aisladas aparte y la IA nunca las lee ni las copia.</div>
+          </div>
+
+          <div class="mini-card">
+            <div class="icon-badge ic-green" style="width:36px;height:36px;margin:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+            <h4>Honestidad y segunda opinión</h4>
+            <p class="mini-short">Si falta un dato dice “no lo sé”, y otra IA puede cuestionar decisiones.</p>
+            <button type="button" class="btn-ampliar" onclick="toggleAmpliar(this)">Ampliar +</button>
+            <div class="detalle">Prohibido inventar para quedar bien. Antes de decisiones caras, pide segunda opinión a otro modelo.</div>
+          </div>
+
+          <div class="mini-card">
+            <div class="icon-badge ic-amber" style="width:36px;height:36px;margin:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+            <h4>Equipos con nombres humanos</h4>
+            <p class="mini-short">Un jefe en Claude coordina ayudantes en Gemini sin pisarse.</p>
+            <button type="button" class="btn-ampliar" onclick="toggleAmpliar(this)">Ampliar +</button>
+            <div class="detalle">Nombres claros (Roberto, Graciela, Kevin, Zoe) con pizarrón compartido y bloqueo de archivos en uso.</div>
+          </div>
+
+          <div class="mini-card">
+            <div class="icon-badge ic-purple" style="width:36px;height:36px;margin:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div>
+            <h4>Big Data propia para tu criterio</h4>
+            <p class="mini-short">Tu historia ordenada sirve para entrenar una IA con tu criterio real.</p>
+            <button type="button" class="btn-ampliar" onclick="toggleAmpliar(this)">Ampliar +</button>
+            <div class="detalle">Cada decisión, prueba y regla queda en archivos tuyos para ajustar futuros modelos propios a tu negocio.</div>
+          </div>
+
+          <div class="mini-card">
+            <div class="icon-badge ic-blue" style="width:36px;height:36px;margin:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg></div>
+            <h4>Google conectado sin costo extra</h4>
+            <p class="mini-short">Drive, Docs, Gmail, Calendar y Tasks desde tu propia app local.</p>
+            <button type="button" class="btn-ampliar" onclick="toggleAmpliar(this)">Ampliar +</button>
+            <div class="detalle">Usa tus propias llaves locales en la computadora sin conectores pagos que consuman tokens extra.</div>
+          </div>
+
+          <div class="mini-card">
+            <div class="icon-badge ic-amber" style="width:36px;height:36px;margin:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg></div>
+            <h4>“Ya uso Claude”: qué cambia</h4>
+            <p class="mini-short">Los conectores los tienen todas; la diferencia es dónde vive tu oficina.</p>
+            <button type="button" class="btn-ampliar" onclick="toggleAmpliar(this)">Ampliar +</button>
+            <div class="detalle">Para Pablo de 70, Marta de 60 y un chico de 10: usar Claude directo es alquilar un escritorio en la oficina de otro. La Mesa es tu propia oficina en casa, y cualquier IA o conector solo se enchufa a tus archivos.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <h2 style="font-size:clamp(28px,4.5vw,46px);font-weight:700;letter-spacing:-0.03em">Tu oficina. Tus reglas. Un organismo que mejora solo.</h2>
+  <p style="color:var(--muted);max-width:540px;margin:14px auto 0;font-size:17px">
+    Cuando la inteligencia artificial sea un servicio estándar más, el dueño de sus datos y su sistema gana siempre.
+  </p>
+</footer>
+
+<script>
+document.querySelectorAll('.seg-btn').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    document.querySelectorAll('.seg-btn').forEach(function (b) { b.classList.remove('activo'); });
+    btn.classList.add('activo');
+    var bloqueDueno = document.getElementById('bloque-dueno');
+    if (btn.dataset.perfil === 'dueno') {
+      bloqueDueno.classList.add('visible');
+      bloqueDueno.setAttribute('aria-hidden', 'false');
+    } else {
+      bloqueDueno.classList.remove('visible');
+      bloqueDueno.setAttribute('aria-hidden', 'true');
+    }
+  });
+});
+
+function toggleAmpliar(btn) {
+  var card = btn.parentElement;
+  var abierto = card.classList.toggle('abierto');
+  btn.textContent = abierto ? 'Cerrar −' : 'Ampliar +';
+}
+
+function toggleCajaTodos() {
+  var box = document.getElementById('caja-todos');
+  var btn = document.getElementById('btn-ver-todos');
+  var abierto = box.classList.toggle('abierto');
+  btn.textContent = abierto ? 'Ocultar todos' : 'Ver todos (10)';
+}
+
+var SECTORES = {
+  completa: 'Vista completa — tocá cualquier ficha abajo o la imagen para ampliarla',
+  izquierda: '1. Izquierda · Tus proyectos — tocá la imagen para ampliarla',
+  centro: '2. Centro · Chat y controles rápidos — tocá la imagen para ampliarla',
+  derecha: '3. Derecha · Pantalla partida y Presentación — tocá la imagen para ampliarla',
+  modelos: '4. Los 4 cuadros arriba del menú — tocás uno y titilan los modelos abajo'
+};
+
+function elegirSector(cual, btn) {
+  var clave = SECTORES[cual] ? cual : 'completa';
+  document.querySelectorAll('.img-sec').forEach(function (im) {
+    im.style.display = im.dataset.sec === clave ? 'block' : 'none';
+  });
+  document.getElementById('titulo-sector').textContent = SECTORES[clave];
+  document.querySelectorAll('.ficha-sec').forEach(function (f) { f.classList.remove('activa'); });
+  if (btn && btn.classList.contains('ficha-sec')) btn.classList.add('activa');
+}
+</script>
+</body>
+</html>
